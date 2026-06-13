@@ -1,0 +1,81 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+//User model
+enum AuthProvider {
+  LOCAL
+  GOOGLE
+}
+model User {
+  id       Int    @id @default(autoincrement())
+  fullName String @db.VarChar(50)
+  email    String @unique() @db.VarChar(250)
+
+  // optional for Google-authenticated users can sign up without a password
+  password String?
+
+  photo String? @db.VarChar(500) // URL or file path to the image
+
+  provider        AuthProvider @default(LOCAL)
+  providerId      String?      @unique() @db.VarChar(255) // Stores Google's unique 'sub' ID
+  isEmailVerified Boolean      @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  // A user can have many resumes uploaded
+  resumes          UserResume[]
+  // A user can have many analysis reports
+  analyses         ResumeAnalyze[]
+
+  // Composite index for blazing fast authentication lookups
+  @@index([provider, providerId])
+}
+
+//ResumeAnalyze model
+model UserResume {
+  id          Int             @id @default(autoincrement())
+  resumeUrl   String          @db.VarChar(500) // Path or URL to the stored PDF/Docx
+  fileName    String          @db.VarChar(255) // Original name of the file (e.g., "John_CV.pdf")
+  createdAt   DateTime        @default(now())
+
+  // Relationships
+  userId      Int
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // A single resume can be analyzed multiple times (or just track its history)
+  analyses    ResumeAnalyze[]
+
+  @@index([userId])
+}
+
+//UserResume model
+model ResumeAnalyze {
+  id           Int        @id @default(autoincrement())
+
+  // Storing the parsed results from the AI (using Json is perfect for this)
+  atsScore     Int        // e.g., 85
+  feedback     Json       // Holds structured data like keywords, formatting tips, rewrites
+
+  createdAt    DateTime   @default(now())
+
+  // Relationships
+  userId       Int
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  userResumeId Int
+  userResume   UserResume @relation(fields: [userResumeId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userResumeId])
+}
+
+
+
+
+
