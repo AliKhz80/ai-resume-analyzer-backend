@@ -18,6 +18,27 @@ CREATE TABLE "User" (
 );
 
 -- CreateTable
+CREATE TABLE "UserSession" (
+    "id" SERIAL NOT NULL,
+    "token" VARCHAR(512) NOT NULL,
+    "device" VARCHAR(100),
+    "browser" VARCHAR(100),
+    "os" VARCHAR(100),
+    "ipAddress" VARCHAR(45),
+    "userAgent" TEXT,
+    "location" VARCHAR(150),
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+    "isRevoked" BOOLEAN NOT NULL DEFAULT false,
+    "revokedAt" TIMESTAMP(3),
+    "lastUsedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    "userId" INTEGER NOT NULL,
+
+    CONSTRAINT "UserSession_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "UserResume" (
     "id" SERIAL NOT NULL,
     "resumeUrl" VARCHAR(500) NOT NULL,
@@ -50,6 +71,18 @@ CREATE UNIQUE INDEX "User_providerId_key" ON "User"("providerId");
 CREATE INDEX "User_provider_providerId_idx" ON "User"("provider", "providerId");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "UserSession_token_key" ON "UserSession"("token");
+
+-- CreateIndex
+CREATE INDEX "UserSession_userId_idx" ON "UserSession"("userId");
+
+-- CreateIndex
+CREATE INDEX "UserSession_expiresAt_idx" ON "UserSession"("expiresAt");
+
+-- CreateIndex
+CREATE INDEX "UserSession_userId_isRevoked_idx" ON "UserSession"("userId", "isRevoked");
+
+-- CreateIndex
 CREATE INDEX "UserResume_userId_idx" ON "UserResume"("userId");
 
 -- CreateIndex
@@ -57,6 +90,9 @@ CREATE INDEX "ResumeAnalyze_userId_idx" ON "ResumeAnalyze"("userId");
 
 -- CreateIndex
 CREATE INDEX "ResumeAnalyze_userResumeId_idx" ON "ResumeAnalyze"("userResumeId");
+
+-- AddForeignKey
+ALTER TABLE "UserSession" ADD CONSTRAINT "UserSession_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "UserResume" ADD CONSTRAINT "UserResume_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

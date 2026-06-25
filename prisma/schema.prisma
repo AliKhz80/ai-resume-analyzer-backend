@@ -1,10 +1,10 @@
-datasource db {
-  provider = "postgresql"
-}
-
 generator client {
   provider = "prisma-client"
-  output   = "./generated"
+  output   = "./generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
 }
 
 //User model
@@ -32,9 +32,36 @@ model User {
   resumes          UserResume[]
   // A user can have many analysis reports
   analyses         ResumeAnalyze[]
+  // A user can have many active login sessions
+  sessions         UserSession[]
 
   // Composite index for blazing fast authentication lookups
   @@index([provider, providerId])
+}
+
+//UserSession model
+model UserSession {
+  id         Int       @id @default(autoincrement())
+  token      String    @unique @db.VarChar(512) // Hashed refresh/session token
+  device     String?   @db.VarChar(100) // e.g. Desktop, Mobile, Tablet
+  browser    String?   @db.VarChar(100) // e.g. Chrome, Firefox, Safari
+  os         String?   @db.VarChar(100) // e.g. Windows, macOS, Android
+  ipAddress  String?   @db.VarChar(45) // Supports IPv4 and IPv6
+  userAgent  String?   @db.Text
+  location   String?   @db.VarChar(150) // Optional geo hint from IP lookup
+  expiresAt  DateTime
+  isRevoked  Boolean   @default(false)
+  revokedAt  DateTime?
+  lastUsedAt DateTime  @default(now())
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([userId, isRevoked])
 }
 
 //ResumeAnalyze model

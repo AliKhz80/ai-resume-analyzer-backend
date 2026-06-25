@@ -1,6 +1,21 @@
-version: '3.8'
 
 services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: ai_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123
+      POSTGRES_DB: ai_resume_analyzer
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+
   # The MinIO Container (Your Local S3 Clone)
   minio:
     image: quay.io/minio/minio:latest
@@ -22,4 +37,5 @@ networks:
     driver: bridge
 
 volumes:
+  postgres_data:
   minio_data:

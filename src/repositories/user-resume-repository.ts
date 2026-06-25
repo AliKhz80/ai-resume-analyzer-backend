@@ -1,10 +1,13 @@
-import { PrismaClient, UserResume } from '../../prisma/generated/client';
+import { Injectable } from '@nestjs/common';
+import { UserResume } from '../../prisma/generated/client';
+import { PrismaService } from '../shared/prisma/prisma.service';
 
+@Injectable()
 export class UserResumeRepository {
-  constructor(private prisma: PrismaClient) {}
+  constructor(private prisma: PrismaService) {}
 
   async create(
-    data: Parameters<PrismaClient['userResume']['create']>[0]['data'],
+    data: Parameters<PrismaService['userResume']['create']>[0]['data'],
   ): Promise<UserResume> {
     return this.prisma.userResume.create({ data });
   }

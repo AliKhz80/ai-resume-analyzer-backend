@@ -9,7 +9,13 @@ import {
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
-import { env } from '../../../main';
+import {
+  AWS_ACCESS_KEY_ID,
+  AWS_CUSTOM_ENDPOINT,
+  AWS_REGION,
+  AWS_S3_BUCKET_NAME,
+  AWS_SECRET_ACCESS_KEY,
+} from '../../main';
 
 @Injectable()
 export class S3Service implements OnModuleInit {
@@ -17,16 +23,16 @@ export class S3Service implements OnModuleInit {
   private bucketName: string;
 
   constructor() {
-    this.bucketName = env.AWS_S3_BUCKET_NAME;
-    const endpoint = env.AWS_CUSTOM_ENDPOINT;
+    this.bucketName = AWS_S3_BUCKET_NAME;
+    const endpoint = AWS_CUSTOM_ENDPOINT;
 
     this.s3Client = new S3Client({
-      region: env.AWS_REGION,
+      region: AWS_REGION,
       endpoint: endpoint || undefined,
       forcePathStyle: true, // Absolutely mandatory for MinIO local resolution
       credentials: {
-        accessKeyId: env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
+        accessKeyId: AWS_ACCESS_KEY_ID,
+        secretAccessKey: AWS_SECRET_ACCESS_KEY,
       },
     });
   }
